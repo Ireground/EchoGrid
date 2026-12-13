@@ -9,7 +9,7 @@ class EchoGridEditor : public juce::AudioProcessorEditor,
 {
 public:
     explicit EchoGridEditor (EchoGridProcessor&);
-    ~EchoGridEditor() override = default;
+    ~EchoGridEditor() override;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -58,6 +58,7 @@ private:
     float uiScale() const { return (float) getWidth() / (float) W; }
 
     EchoGridProcessor& proc;
+    juce::LookAndFeel_V4 lnf;
     juce::Graphics* g = nullptr;     // non-null while drawing
 
     // input state (logical coordinates)

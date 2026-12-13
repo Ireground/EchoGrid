@@ -1,6 +1,6 @@
 # EchoGrid
 
-Sequencer delay VST3 (port of the EchoGrid JSFX in `jsfx/`), in the HatsOff look.
+Sequencer delay VST3 (port of the EchoGrid JSFX in `jsfx/`), in the StageDeck colour scheme (dark blue, FabFilter Pro-R-like).
 
 - **Normal mode**: conventional delay (beat divisions or ms), Normal / Dual Echo / Ping-Pong.
 - **Sequencer mode**: every repeat is a handle on the grid. Drag = time/level, double-click empty space = add,

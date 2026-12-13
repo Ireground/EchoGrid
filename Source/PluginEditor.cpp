@@ -2,20 +2,23 @@
 
 namespace
 {
-    // HatsOff light scheme
-    const juce::Colour cBg      { 0xFF141414 };
-    const juce::Colour cPanel   { 0xFFE4E4E1 };
-    const juce::Colour cInset   { 0xFFC9C9C5 };
-    const juce::Colour cInset2  { 0xFFBBBBB7 };
-    const juce::Colour cLabel   { 0xFF5C5C59 };
-    const juce::Colour cText    { 0xFF1C1C1A };
-    const juce::Colour cTrack   { 0xFFB4B4B0 };
-    const juce::Colour cOrange  { 0xFFEF5C25 };
-    const juce::Colour cBlue    { 0xFF3960B6 };
-    const juce::Colour cTeal    { 0xFF2D908B };
-    const juce::Colour cPurple  { 0xFF8A4AB8 };
-    const juce::Colour cGreen   { 0xFF23955F };
-    const juce::Colour cRed     { 0xFFD23A2A };
+    // StageDeck scheme (FabFilter Pro-R-like dark blue)
+    const juce::Colour cBgTop   { 0xFF22303F };
+    const juce::Colour cBg      { 0xFF111A23 };
+    const juce::Colour cPanel   { 0xFF0E161F };
+    const juce::Colour cInset   { 0xFF16212C };
+    const juce::Colour cInset2  { 0xFF22303F };
+    const juce::Colour cLabel   { 0xFF8394A6 };
+    const juce::Colour cText    { 0xFFE9EEF3 };
+    const juce::Colour cTrack   { 0xFF3B4D60 };
+    const juce::Colour cBeat    { 0xFF34475A };
+    const juce::Colour cOnAcc   { 0xFF0D151D };   // text/icons on filled accent pills
+    const juce::Colour cOrange  { 0xFFF2C14E };   // StageDeck gold
+    const juce::Colour cBlue    { 0xFF5AB4E8 };
+    const juce::Colour cTeal    { 0xFF4CC9B0 };
+    const juce::Colour cPurple  { 0xFFB08CF0 };
+    const juce::Colour cGreen   { 0xFF6FD08C };
+    const juce::Colour cRed     { 0xFFE8615A };
 
     juce::Font mono (float size, bool bold = false)
     {
@@ -46,8 +49,18 @@ EchoGridEditor::EchoGridEditor (EchoGridProcessor& p)
     if (auto* c = getConstrainer()) c->setFixedAspectRatio ((double) W / (double) H);
     setSize (juce::roundToInt (W * s), juce::roundToInt (H * s));
     sizeReady = true;
+
+    // StageDeck-coloured popup menus
+    lnf.setColour (juce::PopupMenu::backgroundColourId, cPanel);
+    lnf.setColour (juce::PopupMenu::textColourId, cText);
+    lnf.setColour (juce::PopupMenu::highlightedBackgroundColourId, cBlue.withAlpha (0.35f));
+    lnf.setColour (juce::PopupMenu::highlightedTextColourId, juce::Colours::white);
+    lnf.setColour (juce::PopupMenu::headerTextColourId, cLabel);
+    setLookAndFeel (&lnf);
     startTimerHz (30);
 }
+
+EchoGridEditor::~EchoGridEditor() { setLookAndFeel (nullptr); }
 
 void EchoGridEditor::resized() { if (sizeReady) proc.uiScale = uiScale(); }
 
@@ -144,7 +157,7 @@ bool EchoGridEditor::pill (float x, float y, float w, float h, const juce::Strin
     {
         g->setColour (on ? (hov ? acc.darker (0.15f) : acc) : (hov && act == 0 ? cInset2 : cInset));
         g->fillRoundedRectangle (x, y, w, h, h * 0.5f);
-        g->setColour (on ? juce::Colours::white : cText);
+        g->setColour (on ? cOnAcc : cText);
         g->setFont (mono (fs, true));
         txt (x, y, w, h, label, juce::Justification::centred);
     }
@@ -191,7 +204,7 @@ void EchoGridEditor::sl (int s, float x, float y, float w, juce::Colour acc)
     if (hov && rclick && act == 0 && m.mac)
     {
         rclick = false;
-        juce::PopupMenu menu;
+        juce::PopupMenu menu; menu.setLookAndFeel (&lnf);
         menu.addItem (1, mo ? "Remove from Macro" : "Assign to Macro");
         menu.addItem (2, "Reset to default");
         juce::Component::SafePointer<EchoGridEditor> safe (this);
@@ -307,7 +320,7 @@ void EchoGridEditor::stem (float xx, float lv, juce::Colour c, float gy, float g
 
 void EchoGridEditor::openSizeMenu (R area)
 {
-    juce::PopupMenu m;
+    juce::PopupMenu m; m.setLookAndFeel (&lnf);
     const int pcts[] = { 60, 75, 90, 100, 125, 150 };
     const int cur = juce::roundToInt (uiScale() * 100.0f);
     for (int i = 0; i < 6; ++i) m.addItem (i + 1, juce::String (pcts[i]) + "%", true, std::abs (cur - pcts[i]) <= 1);
@@ -379,7 +392,8 @@ void EchoGridEditor::mouseWheelMove (const juce::MouseEvent& e, const juce::Mous
 //==============================================================================
 void EchoGridEditor::paint (juce::Graphics& gr)
 {
-    gr.fillAll (cBg);
+    gr.setGradientFill (juce::ColourGradient (cBgTop, 0, 0, cBg, 0, (float) getHeight(), false));
+    gr.fillAll();
     gr.addTransform (juce::AffineTransform::scale (uiScale()));
     g = &gr;
     const bool c = click, rc = rclick;
@@ -438,7 +452,7 @@ void EchoGridEditor::frame()
             const float pw = st.length() * 6.6f + 26.0f;
             g->setColour (sc);
             g->fillRoundedRectangle (1150 - pw, 19, pw, 22, 11);
-            g->setColour (juce::Colours::white);
+            g->setColour (cOnAcc);
             g->setFont (mono (11.0f, true));
             txt (1150 - pw, 19, pw, 22, st, juce::Justification::centred);
         }
@@ -512,7 +526,7 @@ void EchoGridEditor::gridSection()
             if (pill (410, 214, 26, 24, "<", false, cBlue)) setv (9, std::max (0, d - 1));
             if (pill (440, 214, 92, 24, eg::divName (d), true, cBlue))
             {
-                juce::PopupMenu m;
+                juce::PopupMenu m; m.setLookAndFeel (&lnf);
                 for (int i = 0; i < 19; ++i) m.addItem (i + 1, eg::divName (i), true, i == d);
                 juce::Component::SafePointer<EchoGridEditor> safe (this);
                 m.showMenuAsync (juce::PopupMenu::Options(), [safe] (int r) { if (safe != nullptr && r > 0) { safe->setv (9, r - 1); safe->repaint(); } });
@@ -560,7 +574,7 @@ void EchoGridEditor::gridSection()
                     const float xx = gx + (float) (q / tm.lenQ) * gw;
                     const bool bar = std::abs (q / tm.barq - std::floor (q / tm.barq + 0.5)) < 0.001;
                     const bool bt = std::abs (q - std::floor (q + 0.5)) < 0.001;
-                    g->setColour (bar ? cLabel.withAlpha (0.8f) : bt ? juce::Colour (0xFFA3A39F) : cInset2);
+                    g->setColour (bar ? cLabel.withAlpha (0.55f) : bt ? cBeat : cInset2);
                     g->fillRect (xx, gy, 1.0f, gh);
                     if (bt && i < gn)
                     {
@@ -576,7 +590,7 @@ void EchoGridEditor::gridSection()
                 for (int i = 0; i <= 16; ++i)
                 {
                     const float xx = gx + i / 16.0f * gw;
-                    g->setColour ((i % 4) == 0 ? juce::Colour (0xFFA3A39F) : cInset2);
+                    g->setColour ((i % 4) == 0 ? cBeat : cInset2);
                     g->fillRect (xx, gy, 1.0f, gh);
                     if ((i % 4) == 0 && i < 16)
                     {
@@ -766,7 +780,7 @@ void EchoGridEditor::fxSection()
         {
             g->setColour (on ? cTeal : hv && act == 0 ? cInset2 : cInset);
             g->fillRoundedRectangle (xx, 552, 34, 22, 6);
-            g->setColour (on ? juce::Colours::white : cText);
+            g->setColour (on ? cOnAcc : cText);
             ficon (i, xx + 3, 554, 28, 18);
         }
         if (takeClick (hv)) setv (21, i);
@@ -872,7 +886,7 @@ void EchoGridEditor::macroSection()
             if (inside (950, ry - 2, 190, 18) && rclick && act == 0)
             {
                 rclick = false;
-                juce::PopupMenu m;
+                juce::PopupMenu m; m.setLookAndFeel (&lnf);
                 m.addItem (1, "Invert range"); m.addItem (2, "Full range"); m.addItem (3, "Remove from Macro");
                 juce::Component::SafePointer<EchoGridEditor> safe (this);
                 m.showMenuAsync (juce::PopupMenu::Options(), [safe, s] (int r)
