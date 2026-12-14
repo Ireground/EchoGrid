@@ -24,7 +24,7 @@ private:
     using R = juce::Rectangle<float>;
     static constexpr int W = 1180, H = 720;
 
-    void timerCallback() override { repaint(); }
+    void timerCallback() override;
     void frame();
     void updateMouse (const juce::MouseEvent&);
 
@@ -43,6 +43,10 @@ private:
     void gridSection();
     void fxSection();
     void macroSection();
+    void themePanel();
+    void refreshLnf();
+    void openColourPicker (R area);
+    void hslider (int id, float x, float y, float w, float& value, juce::Colour acc);
 
     // ---- values
     double eff (int s) const { return proc.effective (s); }
@@ -75,6 +79,11 @@ private:
     double srate = 48000;
 
     bool sizeReady = false;
+
+    // theme panel
+    bool themeOpen = false, themeDirty = false;
+    int themeVersion = -1, themePoll = 0;
+    static constexpr float thX = 812, thY = 54, thW = 338, thH = 330;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (EchoGridEditor)
 };
